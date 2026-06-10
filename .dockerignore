@@ -1,0 +1,8 @@
+hotel.db
+hotel.db-wal
+hotel.db-shm
+data/
+*.html
+README.md
+.git/
+.claude/

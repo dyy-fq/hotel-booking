@@ -1,0 +1,25 @@
+server:
+  port: 8080
+  base_path: /v1
+  mode: debug
+
+auth:
+  enabled: true
+  header: X-API-Key
+  keys:
+    - key: sk_test_hotel_demo_123
+      name: demo-key
+    - key: sk_test_hotel_admin_456
+      name: admin-key
+
+swagger:
+  enabled: true
+  title: Hotel Booking API
+  version: "1.0"
+  host: localhost:8080
+  base_path: /v1
+
+database:
+  path: ./hotel.db
+  seed_on_empty: true
+  seed_dir: ./seed/

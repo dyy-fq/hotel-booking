@@ -1,0 +1,677 @@
+basePath: /v1
+definitions:
+  model.AvailabilityResponse:
+    properties:
+      date:
+        type: string
+      id:
+        type: string
+      is_available:
+        type: boolean
+      price:
+        type: number
+      room_id:
+        type: string
+    type: object
+  model.BookingResponse:
+    properties:
+      cancelled_at:
+        type: string
+      check_in:
+        type: string
+      check_out:
+        type: string
+      confirmation_no:
+        type: string
+      created_at:
+        type: string
+      currency:
+        type: string
+      guest_id:
+        type: string
+      guests_count:
+        type: integer
+      hotel_id:
+        type: string
+      id:
+        type: string
+      nights:
+        type: integer
+      room_id:
+        type: string
+      special_requests:
+        type: string
+      status:
+        type: string
+      total_price:
+        type: number
+      updated_at:
+        type: string
+    type: object
+  model.CreateBookingRequest:
+    properties:
+      check_in:
+        type: string
+      check_out:
+        type: string
+      guest_id:
+        type: string
+      guests_count:
+        minimum: 1
+        type: integer
+      room_id:
+        type: string
+      special_requests:
+        type: string
+    required:
+    - check_in
+    - check_out
+    - guest_id
+    - guests_count
+    - room_id
+    type: object
+  model.CreateGuestRequest:
+    properties:
+      email:
+        type: string
+      first_name:
+        type: string
+      last_name:
+        type: string
+      nationality:
+        type: string
+      passport_no:
+        type: string
+      phone:
+        type: string
+    required:
+    - email
+    - first_name
+    - last_name
+    type: object
+  model.GuestResponse:
+    properties:
+      created_at:
+        type: string
+      email:
+        type: string
+      first_name:
+        type: string
+      id:
+        type: string
+      last_name:
+        type: string
+      nationality:
+        type: string
+      passport_no:
+        type: string
+      phone:
+        type: string
+    type: object
+  model.HotelResponse:
+    properties:
+      address:
+        type: string
+      amenities:
+        items:
+          type: string
+        type: array
+      city:
+        type: string
+      country:
+        type: string
+      created_at:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      images:
+        items:
+          type: string
+        type: array
+      name:
+        type: string
+      star_rating:
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  model.RoomResponse:
+    properties:
+      amenities:
+        items:
+          type: string
+        type: array
+      capacity:
+        type: integer
+      created_at:
+        type: string
+      currency:
+        type: string
+      hotel_id:
+        type: string
+      id:
+        type: string
+      images:
+        items:
+          type: string
+        type: array
+      price_per_night:
+        type: number
+      room_number:
+        type: string
+      status:
+        type: string
+      type:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: A REST API for hotel bookings with room availability, guest management,
+    and booking lifecycle.
+  title: Hotel Booking API
+  version: "1.0"
+paths:
+  /v1/bookings:
+    post:
+      consumes:
+      - application/json
+      description: Create a hotel room booking
+      parameters:
+      - description: Booking details
+        in: body
+        name: booking
+        required: true
+        schema:
+          $ref: '#/definitions/model.CreateBookingRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/model.BookingResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Conflict
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Create a new booking
+      tags:
+      - bookings
+  /v1/bookings/{id}:
+    delete:
+      description: Cancel an existing booking and restore room availability
+      parameters:
+      - description: Booking ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.BookingResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Conflict
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Cancel a booking
+      tags:
+      - bookings
+    get:
+      description: Get detailed information about a specific booking
+      parameters:
+      - description: Booking ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.BookingResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get booking by ID
+      tags:
+      - bookings
+  /v1/bookings/confirm/{no}:
+    get:
+      description: Look up a booking using its confirmation number
+      parameters:
+      - description: Confirmation number
+        in: path
+        name: "no"
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.BookingResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get booking by confirmation number
+      tags:
+      - bookings
+  /v1/guests:
+    post:
+      consumes:
+      - application/json
+      description: Register a new guest profile
+      parameters:
+      - description: Guest details
+        in: body
+        name: guest
+        required: true
+        schema:
+          $ref: '#/definitions/model.CreateGuestRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/model.GuestResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Conflict
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Create a new guest
+      tags:
+      - guests
+  /v1/guests/{id}:
+    get:
+      description: Get guest profile information
+      parameters:
+      - description: Guest ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.GuestResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get guest by ID
+      tags:
+      - guests
+  /v1/guests/{id}/bookings:
+    get:
+      description: Get all bookings for a specific guest
+      parameters:
+      - description: Guest ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/model.BookingResponse'
+            type: array
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get guest booking history
+      tags:
+      - guests
+  /v1/hotels:
+    get:
+      description: Get a list of hotels with optional filters
+      parameters:
+      - description: Filter by city
+        in: query
+        name: city
+        type: string
+      - description: Filter by country
+        in: query
+        name: country
+        type: string
+      - description: Filter by star rating (1-5)
+        in: query
+        name: star_rating
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/model.HotelResponse'
+            type: array
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: List all hotels
+      tags:
+      - hotels
+  /v1/hotels/{id}:
+    get:
+      description: Get detailed information about a specific hotel
+      parameters:
+      - description: Hotel ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.HotelResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get hotel by ID
+      tags:
+      - hotels
+  /v1/hotels/{id}/availability:
+    get:
+      description: Get availability for all rooms in a hotel for a date range
+      parameters:
+      - description: Hotel ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Check-in date (YYYY-MM-DD)
+        in: query
+        name: check_in
+        required: true
+        type: string
+      - description: Check-out date (YYYY-MM-DD)
+        in: query
+        name: check_out
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/model.AvailabilityResponse'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get room availability for a hotel
+      tags:
+      - hotels
+  /v1/hotels/{id}/rooms:
+    get:
+      description: Get all active rooms for a specific hotel
+      parameters:
+      - description: Hotel ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/model.RoomResponse'
+            type: array
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: List rooms for a hotel
+      tags:
+      - hotels
+  /v1/rooms/{id}:
+    get:
+      description: Get detailed information about a specific room
+      parameters:
+      - description: Room ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.RoomResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get room by ID
+      tags:
+      - rooms
+  /v1/rooms/{id}/availability:
+    get:
+      description: Get availability for a specific room for a date range
+      parameters:
+      - description: Room ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Check-in date (YYYY-MM-DD)
+        in: query
+        name: check_in
+        required: true
+        type: string
+      - description: Check-out date (YYYY-MM-DD)
+        in: query
+        name: check_out
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/model.AvailabilityResponse'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get room availability
+      tags:
+      - rooms
+securityDefinitions:
+  ApiKeyAuth:
+    in: header
+    name: X-API-Key
+    type: apiKey
+swagger: "2.0"

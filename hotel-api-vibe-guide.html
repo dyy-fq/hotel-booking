@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hotel Booking API — Vibe Coding Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0f11;
+    --surface: #16181c;
+    --surface2: #1e2026;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8e6e0;
+    --muted: #7a7870;
+    --accent: #c9a96e;
+    --accent2: #7eb8a4;
+    --accent3: #a89fd8;
+    --danger: #d97b6a;
+    --mono: 'DM Mono', monospace;
+    --serif: 'Fraunces', serif;
+    --sans: 'DM Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.75;
+    min-height: 100vh;
+  }
+
+  .page {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 2rem 6rem;
+  }
+
+  /* Hero */
+  .hero {
+    padding: 5rem 0 3rem;
+    border-bottom: 0.5px solid var(--border2);
+    margin-bottom: 3rem;
+  }
+
+  .hero-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 24px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(2.4rem, 5vw, 3.6rem);
+    font-weight: 300;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    margin-bottom: 1.25rem;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero-desc {
+    font-size: 15px;
+    color: var(--muted);
+    max-width: 520px;
+    line-height: 1.8;
+  }
+
+  .tech-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 2rem;
+  }
+
+  .pill {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 0.5px solid var(--border2);
+    color: var(--muted);
+    background: var(--surface);
+  }
+
+  .pill.go { border-color: rgba(121,192,255,0.3); color: #79c0ff; background: rgba(121,192,255,0.05); }
+  .pill.db { border-color: rgba(126,184,164,0.3); color: var(--accent2); background: rgba(126,184,164,0.05); }
+  .pill.api { border-color: rgba(201,169,110,0.3); color: var(--accent); background: rgba(201,169,110,0.05); }
+
+  /* Progress nav */
+  .progress-nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(14,15,17,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 0.5px solid var(--border);
+    padding: 0.75rem 2rem;
+    margin: 0 -2rem 3rem;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .progress-nav::-webkit-scrollbar { display: none; }
+
+  .nav-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.15s;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+
+  .nav-step:hover { color: var(--text); }
+  .nav-step.active { color: var(--accent); }
+
+  .nav-num {
+    font-family: var(--mono);
+    font-size: 10px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 0.5px solid currentColor;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .nav-sep { color: var(--border2); padding: 0 2px; font-size: 12px; flex-shrink: 0; }
+
+  /* Sections */
+  .section {
+    margin-bottom: 4rem;
+    scroll-margin-top: 60px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 1.75rem;
+    padding-bottom: 1rem;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .section-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .section h2 {
+    font-family: var(--serif);
+    font-size: 1.65rem;
+    font-weight: 300;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  /* Step cards */
+  .step {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    transition: border-color 0.15s;
+  }
+
+  .step:hover { border-color: var(--border2); }
+
+  .step-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 0.75rem;
+  }
+
+  .step-badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .badge-prompt { background: rgba(201,169,110,0.12); color: var(--accent); border: 0.5px solid rgba(201,169,110,0.25); }
+  .badge-run   { background: rgba(126,184,164,0.12); color: var(--accent2); border: 0.5px solid rgba(126,184,164,0.25); }
+  .badge-check { background: rgba(168,159,216,0.12); color: var(--accent3); border: 0.5px solid rgba(168,159,216,0.25); }
+  .badge-edit  { background: rgba(255,255,255,0.05); color: var(--muted); border: 0.5px solid var(--border2); }
+
+  .step-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.4;
+  }
+
+  .step-body {
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.75;
+    padding-left: calc(12px + 2.5rem);
+  }
+
+  /* Prompt blocks */
+  .prompt-block {
+    background: var(--surface2);
+    border: 0.5px solid var(--border2);
+    border-left: 2px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 1rem 1.25rem;
+    margin: 0.75rem 0;
+    font-size: 13px;
+    color: #c8c4bc;
+    line-height: 1.7;
+    font-family: var(--sans);
+    position: relative;
+  }
+
+  .prompt-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+
+  /* Code blocks */
+  .code-block {
+    background: #0a0b0d;
+    border: 0.5px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: 0.75rem 0;
+    overflow-x: auto;
+    position: relative;
+  }
+
+  .code-block pre {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: #b8c0cc;
+    line-height: 1.65;
+    white-space: pre;
+  }
+
+  .code-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+
+  .code-block .kw  { color: #c792ea; }
+  .code-block .str { color: #c3e88d; }
+  .code-block .cm  { color: #546e7a; font-style: italic; }
+  .code-block .fn  { color: #82aaff; }
+  .code-block .num { color: #f78c6c; }
+
+  /* Info callout */
+  .callout {
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: 1rem 0;
+    font-size: 13.5px;
+    line-height: 1.7;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .callout.tip  { background: rgba(126,184,164,0.08); border: 0.5px solid rgba(126,184,164,0.2); color: #9ecfbf; }
+  .callout.warn { background: rgba(201,169,110,0.08); border: 0.5px solid rgba(201,169,110,0.2); color: #c9a96e; }
+  .callout.info { background: rgba(168,159,216,0.08); border: 0.5px solid rgba(168,159,216,0.2); color: #c0b8e8; }
+
+  .callout-icon { font-size: 14px; flex-shrink: 0; margin-top: 2px; }
+
+  /* File tree */
+  .file-tree {
+    background: #0a0b0d;
+    border: 0.5px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 2;
+    color: var(--muted);
+  }
+
+  .file-tree .dir  { color: #79c0ff; }
+  .file-tree .file { color: #b8c0cc; }
+  .file-tree .note { color: #546e7a; margin-left: 1ch; }
+
+  /* Checklist */
+  .checklist {
+    list-style: none;
+    margin: 0.75rem 0;
+  }
+
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 6px 0;
+    font-size: 13.5px;
+    color: var(--muted);
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .checklist li:last-child { border-bottom: none; }
+
+  .check-box {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border: 0.5px solid var(--border2);
+    flex-shrink: 0;
+    margin-top: 3px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .check-box.done {
+    background: rgba(126,184,164,0.2);
+    border-color: var(--accent2);
+  }
+
+  .check-box.done::after {
+    content: '✓';
+    font-size: 10px;
+    color: var(--accent2);
+  }
+
+  .checklist li.done-item { text-decoration: line-through; color: #4a4940; }
+
+  /* Endpoint table */
+  .endpoint-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin: 1rem 0;
+  }
+
+  .endpoint-table th {
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0.5rem 1rem 0.5rem 0;
+    border-bottom: 0.5px solid var(--border2);
+    font-weight: 400;
+  }
+
+  .endpoint-table td {
+    padding: 0.65rem 1rem 0.65rem 0;
+    border-bottom: 0.5px solid var(--border);
+    vertical-align: top;
+    color: var(--muted);
+  }
+
+  .endpoint-table td:first-child { width: 70px; }
+
+  .method {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-weight: 500;
+    display: inline-block;
+  }
+
+  .method.get    { background: rgba(126,184,164,0.12); color: var(--accent2); }
+  .method.post   { background: rgba(201,169,110,0.12); color: var(--accent); }
+  .method.delete { background: rgba(217,123,106,0.12); color: var(--danger); }
+
+  .path-cell {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #b8c0cc;
+  }
+
+  /* Schema block */
+  .schema-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin: 1rem 0;
+  }
+
+  @media (max-width: 600px) { .schema-grid { grid-template-columns: 1fr; } }
+
+  .schema-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+  }
+
+  .schema-card h4 {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent2);
+    margin-bottom: 0.75rem;
+    letter-spacing: 0.04em;
+  }
+
+  .schema-field {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    border-bottom: 0.5px solid var(--border);
+    font-size: 12px;
+  }
+
+  .schema-field:last-child { border-bottom: none; }
+  .field-name { font-family: var(--mono); color: #b8c0cc; }
+  .field-type { color: #79c0ff; font-family: var(--mono); font-size: 11px; }
+  .field-pk   { color: var(--accent); font-family: var(--mono); font-size: 10px; }
+
+  /* Footer */
+  .footer {
+    margin-top: 5rem;
+    padding-top: 2rem;
+    border-top: 0.5px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  /* Copy button */
+  .copy-btn {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    background: var(--surface);
+    border: 0.5px solid var(--border2);
+    border-radius: 4px;
+    padding: 3px 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .copy-btn:hover { color: var(--text); border-color: var(--accent); }
+
+  a { color: var(--accent2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hero">
+    <div class="hero-eyebrow">Vibe Coding Guide</div>
+    <h1>Hotel Booking API<br><em>with Go &amp; SQLite</em></h1>
+    <p class="hero-desc">A step-by-step guide for building a REST API with API key authentication and Swagger 2.0 documentation using natural-language prompts and AI assistance.</p>
+    <div class="tech-pills">
+      <span class="pill go">Go 1.22+</span>
+      <span class="pill go">Gin</span>
+      <span class="pill db">SQLite</span>
+      <span class="pill db">sqlx</span>
+      <span class="pill api">swaggo/swag</span>
+      <span class="pill api">Swagger 2.0</span>
+      <span class="pill">API Key Auth</span>
+      <span class="pill">Viper config</span>
+    </div>
+  </div>
+
+  <nav class="progress-nav" id="nav">
+    <a class="nav-step active" href="#s1"><span class="nav-num">1</span> Setup</a>
+    <span class="nav-sep">/</span>
+    <a class="nav-step" href="#s2"><span class="nav-num">2</span> Config</a>
+    <span class="nav-sep">/</span>
+    <a class="nav-step" href="#s3"><span class="nav-num">3</span> Database</a>
+    <span class="nav-sep">/</span>
+    <a class="nav-step" href="#s4"><span class="nav-num">4</span> Models</a>
+    <span class="nav-sep">/</span>
+    <a class="nav-step" href="#s5"><span class="nav-num">5</span> Auth</a>
+    <span class="nav-sep">/</span>
+    <a class="nav-step" href="#s6"><span class="nav-num">6</span> Repository</a>
+    <span class="nav-sep">/</span>
+    <a class="nav-step" href="#s7"><span class="nav-num">7</span> Service</a>
+    <span class="nav-sep">/</span>
+    <a class="nav-step" href="#s8"><span class="nav-num">8</span> Handlers</a>
+    <span class="nav-sep">/</span>
+    <a class="nav-step" href="#s9"><span class="nav-num">9</span> Swagger</a>
+    <span class="nav-sep">/</span>
+    <a class="nav-step" href="#s10"><span class="nav-num">10</span> Seed &amp; Run</a>
+  </nav>
+
+
+  <!-- SECTION 1 -->
+  <section class="section" id="s1">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <h2>Project setup</h2>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <span class="step-badge badge-run">RUN</span>
+        <span class="step-title">Create the Go module and install dependencies</span>
+      </div>
+      <div class="step-body">
+        <div class="code-block">
+          <span class="code-label">terminal</span>
+          <button class="copy-btn" onclick="copyCode(this)">copy</button>
+          <pre>mkdir hotel-api && cd hotel-api
+go mod init hotel-api
+
+go get github.com/gin-gonic/gin
+go get github.com/jmoiron/sqlx
+go get github.com/mattn/go-sqlite3
+go get github.com/spf13/viper
+go get github.com/swaggo/swag/cmd/swag@latest
+go get github.com/swaggo/gin-swagger
+go get github.com/swaggo/files
+go get github.com/google/uuid</pre>
+        </div>
+        <div class="callout tip">
+          <span class="callout-icon">→</span>
+          <span><code>go-sqlite3</code> requires CGO. Make sure you have a C compiler (gcc on Linux/Mac, TDM-GCC on Windows) and set <code>CGO_ENABLED=1</code>.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <span class="step-badge badge-prompt">PROMPT</span>
+        <span class="step-title">Generate the full folder structure</span>
+      </div>
+      <div class="step-body">
+        <div class="prompt-block">
+          <span class="prompt-label">paste into AI</span>
+          Create the complete folder structure for a Go hotel booking REST API with this layout: cmd/seed/, config/, docs/, internal/middleware/, internal/handler/, internal/service/, internal/repository/, internal/model/, internal/db/, seed/. Create empty placeholder .go files in each package with the correct package declaration. The root package is hotel-api.
+        </div>
+        <div class="file-tree">
+          <div><span class="dir">hotel-api/</span></div>
+          <div>&nbsp;&nbsp;├── <span class="file">main.go</span></div>
+          <div>&nbsp;&nbsp;├── <span class="file">config.yaml</span></div>
+          <div>&nbsp;&nbsp;├── <span class="file">Makefile</span></div>
+          <div>&nbsp;&nbsp;├── <span class="dir">config/</span><span class="note">config.go</span></div>
+          <div>&nbsp;&nbsp;├── <span class="dir">docs/</span><span class="note">← swag-generated, do not edit</span></div>
+          <div>&nbsp;&nbsp;├── <span class="dir">internal/</span></div>
+          <div>&nbsp;&nbsp;│&nbsp;&nbsp; ├── <span class="dir">middleware/</span><span class="note">apikey.go</span></div>
+          <div>&nbsp;&nbsp;│&nbsp;&nbsp; ├── <span class="dir">handler/</span><span class="note">hotel.go room.go booking.go guest.go</span></div>
+          <div>&nbsp;&nbsp;│&nbsp;&nbsp; ├── <span class="dir">service/</span><span class="note">hotel.go room.go booking.go guest.go</span></div>
+          <div>&nbsp;&nbsp;│&nbsp;&nbsp; ├── <span class="dir">repository/</span><span class="note">hotel.go room.go booking.go guest.go</span></div>
+          <div>&nbsp;&nbsp;│&nbsp;&nbsp; ├── <span class="dir">model/</span><span class="note">hotel.go room.go booking.go guest.go</span></div>
+          <div>&nbsp;&nbsp;│&nbsp;&nbsp; └── <span class="dir">db/</span><span class="note">db.go migrate.go seed.go</span></div>
+          <div>&nbsp;&nbsp;└── <span class="dir">seed/</span><span class="note">001_schema.sql 002_hotels.sql 003_rooms.sql 004_availability.sql</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <span class="step-badge badge-prompt">PROMPT</span>
+        <span class="step-title">Generate the Makefile</span>
+      </div>
+      <div class="step-body">
+        <div class="prompt-block">
+          <span class="prompt-label">paste into AI</span>
+          Write a Makefile for a Go project named hotel-api with these targets: <strong>run</strong> (go run ./main.go), <strong>swagger</strong> (swag init -g main.go --output ./docs --parseDependency), <strong>build</strong> (run swagger then go build -o hotel-api ./main.go), <strong>seed</strong> (go run ./cmd/seed/main.go), <strong>clean</strong> (remove hotel.db and docs folder).
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- SECTION 2 -->
+  <section class="section" id="s2">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <h2>Configuration</h2>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <span class="step-badge badge-prompt">PROMPT</span>
+        <span class="step-title">Generate config.yaml and config loader</span>
+      </div>
+      <div class="step-body">
+        <div class="prompt-block">
+          <span class="prompt-label">paste into AI</span>
+          Create config.yaml and internal config/config.go for a Go hotel booking API. The config must include: server (port 8080, base_path /v1, mode debug), auth (enabled bool, header name X-API-Key, list of keys each with key string and name string), swagger (enabled bool, title, version, host, base_path), and database (path ./hotel.db, seed_on_empty bool, seed_dir ./seed/). Use github.com/spf13/viper to load the YAML. Expose a global Config struct and a Load() function.
+        </div>
+        <div class="callout info">
+          <span class="callout-icon">→</span>
+          <span>Auth is a single <code>enabled: true/false</code> toggle. Set it to <code>false</code> to skip API key checks during local development — no code change needed, just a config edit.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- SECTION 3 -->
+  <section class="section" id="s3">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <h2>Database &amp; schema</h2>
+    </div>
+
+    <div class="callout warn">
+      <span class="callout-icon">→</span>
+      <span>Generate the schema SQL first, then the Go database layer. The schema defines the contracts that all other code depends on.</span>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <span class="step-badge badge-prompt">PROMPT</span>
+        <span class="step-title">Generate the SQLite schema</span>
+      </div>
+      <div class="step-body">
+        <div class="prompt-block">
+          <span class="prompt-label">paste into AI</span>
+          Write seed/001_schema.sql for a hotel booking system with these tables: hotels (id TEXT PK, name, description, address, city, country, star_rating 1-5, amenities JSON array, images JSON array, created_at, updated_at), rooms (id TEXT PK, hotel_id FK, room_number, type single/double/suite/deluxe, capacity, price_per_night REAL, currency, amenities JSON, images JSON, status active/maintenance, created_at), availability (id TEXT PK, room_id FK, date TEXT YYYY-MM-DD, is_available INTEGER 0/1, price REAL nullable override, UNIQUE room_id+date), guests (id TEXT PK, first_name, last_name, email UNIQUE, phone, nationality, passport_no, created_at), bookings (id TEXT PK, hotel_id FK, room_id FK, guest_id FK, check_in TEXT, check_out TEXT, nights INTEGER, guests_count, total_price REAL, currency, status confirmed/cancelled/checked_in/checked_out, special_requests, confirmation_no TEXT UNIQUE, created_at, updated_at, cancelled_at). Add all useful indexes.
+        </div>
+      </div>
+    </div>
+
+    <div class="schema-grid">
+      <div class="schema-card">
+        <h4>hotels</h4>
+        <div class="schema-field"><span class="field-name">id</span><span class="field-pk">PK · UUID</span></div>
+        <div class="schema-field"><span class="field-name">name</span><span class="field-type">TEXT</span></div>
+        <div class="schema-field"><span class="field-name">city / country</span><span class="field-type">TEXT</span></div>
+        <div class="schema-field"><span class="field-name">star_rating</span><span class="field-type">INT 1–5</span></div>
+        <div class="schema-field"><span class="field-name">amenities</span><span class="field-type">JSON []</span></div>
+      </div>
+      <div class="schema-card">
+        <h4>rooms</h4>
+        <div class="schema-field"><span class="field-name">id</span><span class="field-pk">PK · UUID</span></div>
+        <div class="schema-field"><span class="field-name">hotel_id</span><span class="field-type">FK → hotels</span></div>
+        <div class="schema-field"><span class="field-name">type</span><span class="field-type">single/double…</span></div>
+        <div class="schema-field"><span class="field-name">price_per_night</span><span class="field-type">REAL</span></div>
+        <div class="schema-field"><span class="field-name">status</span><span class="field-type">active/maint.</span></div>
+      </div>
+      <div class="schema-card">
+        <h4>availability</h4>
+        <div class="schema-field"><span class="field-name">room_id + date</span><span class="field-pk">UNIQUE</span></div>
+        <div class="schema-field"><span class="field-name">is_available</span><span class="field-type">INT 0/1</span></div>
+        <div class="schema-field"><span class="field-name">price</span><span class="field-type">REAL nullable</span></div>
+      </div>
+      <div class="schema-card">
+        <h4>bookings</h4>
+        <div class="schema-field"><span class="field-name">id</span><span class="field-pk">PK · UUID</span></div>
+        <div class="schema-field"><span class="field-name">confirmation_no</span><span class="field-pk">UNIQUE</span></div>
+        <div class="schema-field"><span class="field-name">status</span><span class="field-type">confirmed…</span></div>
+        <div class="schema-field"><span class="field-name">total_price</span><span class="field-type">REAL</span></div>
+        <div class="schema-field"><span class="field-name">check_in / check_out</span><span class="field-type">TEXT</span></div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <span class="step-badge badge-prompt">PROMPT</span>
+        <span class="step-title">Generate the database layer</span>
+      </div>
+      <div class="step-body">
+        <div class="prompt-block">
+          <span class="prompt-label">paste into AI</span>
+          Write internal/db/db.go to open a SQLite database using github.com/jmoiron/sqlx and github.com/mattn/go-sqlite3. On open, set PRAGMA journal_mode=WAL and PRAGMA foreign_keys=ON. Write internal/db/migrate.go to run all *.sql files from the seed_dir in alphabetical order as a migration — but only if the hotels table has zero rows (auto-seed guard). Write internal/db/seed.go with a Seed(db, seedDir) function that executes each .sql file in order.
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <span class="step-badge badge-prompt">PROMPT</span>
+        <span class="step-title">Generate seed SQL data</span>
+      </div>
+      <div class="step-body">
+        <div class="prompt-block">
+          <span class="prompt-label">paste into AI</span>
+          Write seed/002_hotels.sql with 8 realistic hotel INSERT statements. Hotels should be in different cities: Paris, Tokyo, New York, London, Bangkok, Dubai, Sydney, Rome. Each hotel has a UUID id, realistic name, address, 3-5 star rating, and a JSON amenities array. Write seed/003_rooms.sql with 3-4 rooms per hotel (single, double, suite types with realistic prices). Write seed/004_availability.sql that generates availability = 1 for all rooms for the next 90 days from 2025-01-01, using SQLite date arithmetic in a WITH RECURSIVE CTE.
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- SECTION 4 -->
+  <section class="section" id="s4">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <h2>Domain models</h2>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <span class="step-badge badge-prompt">PROMPT</span>
+        <span class="step-title">Generate all model structs</span>
+      </div>
+      <div class="step-body">
+        <div class="prompt-block">
+          <span class="prompt-label">paste into AI</span>
+          Write Go structs in internal/model/ for a hotel booking system. For each entity (Hotel, Room, Availability, Guest, Booking) create: a DB struct with db tags matching the SQLite schema, a Response struct with json tags for API responses (omit internal fields), and Request structs for create/update operations with json and binding validation tags. Amenities and images fields that are JSON arrays in SQLite should be stored as string in the DB struct and []string in response structs — include helper methods to marshal/unmarshal. Add a BookingStatus and RoomType string enum type with constants.
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- SECTION 5 -->
+  <section class="section" id="s5">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <h2>API key authentication</h2>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <span class="step-badge badge-prompt">PROMPT</span>
+        <span class="step-title">Generate the auth middleware</span>
+      </div>
+      <div class="step-body">
+        <div class="prompt-block">
+          <span class="prompt-label">paste into AI</span>
+          Write internal/middleware/apikey.go as a Gin middleware function APIKeyAuth(cfg *config.Config). If cfg.Auth.Enabled is false, immediately call c.Next() and return — auth is completely skipped. If enabled, read the key from the header named cfg.Auth.Header (default X-API-Key). If missing or empty, abort with 401 JSON error. Validate by comparing against cfg.Auth.Keys using crypto/subtle.ConstantTimeCompare to prevent timing attacks. If invalid, abort with 401. If valid, set the matched key name into the Gin context as "api_key_name" and call c.Next(). Also write a RequestID middleware that sets a UUID X-Request-ID header on every response.
+        </div>
+        <div class="callout tip">
+          <span class="callout-icon">→</span>
+          <span>Always use <code>crypto/subtle.ConstantTimeCompare</code> for key comparison. Direct string equality is vulnerable to timing attacks that let attackers enumerate valid key characters.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- SECTION 6 -->
+  <section class="section" id="s6">
+    <div class="section-header">
+      <span class="section-num">06</span>
+      <h2>Repository layer</h2>
+    </div>
+
+    <div class="callout info">
+      <span class="callout-icon">→</span>
+      <span>Prompt for one repository at a time. Each one is 60–120 lines — doing all four in one prompt produces worse output.</span>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <span class="step-badge badge-prompt">PROMPT</span>
+        <span class="step-title">Hotel repository</span>
+      </div>
+      <div class="step-body">
+        <div class="prompt-block">
+          <span class="prompt-label">paste into AI</span>
+          Write internal/repository/hotel.go. Define a HotelRepository interface with methods: GetAll(ctx, city, country string, starRating int) ([]model.Hotel, error), GetByID(ctx, id string) (*model.Hotel, error), GetRooms(ctx, hotelID string) ([]model.Room, error). Implement it as a sqlxHotelRepo struct holding *sqlx.DB. GetAll should build a dynamic WHERE clause from non-zero filter params. GetRooms should only return rooms with status = active. Use named context methods (QueryxContext, GetContext). Return sql.ErrNoRows as a sentinel for not-found.
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <span class="step-badge badge-prompt">PROMPT</span>
+        <span class="step-title">Booking repository</span>
+      </div>
+      <div class="step-body">
+        <div class="prompt-block">
+          <span class="prompt-label">paste into AI</span>
+          Write internal/repository/booking.go. Interface methods: CheckAvailability(ctx, roomID, checkIn, checkOut string) (bool, error) — queries the availability table to verify all dates in range have is_available=1 and no confirmed booking overlaps; Create(ctx, booking *model.Booking) error — runs inside a transaction: INSERT booking row, set availability.is_available=0 for each night, commit or rollback; GetByID(ctx, id string) (*model.Booking, error); GetByConfirmationNo(ctx, confirmNo string) (*model.Booking, error); GetByGuestID(ctx, guestID string) ([]model.Booking, error); Cancel(ctx, id string) error — sets status=cancelled, cancelled_at=now(), restores availability.is_available=1 for the nights. All in a transaction.
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <span class="step-badge badge-prompt">PROMPT</span>
+        <span class="step-title">Room &amp; guest repositories</span>
+      </div>
+      <div class="step-body">
+        <div class="prompt-block">
+          <span class="prompt-label">paste into AI</span>
+          Write internal/repository/room.go with interface: GetByID(ctx, id string) (*model.Room, error), GetAvailability(ctx, roomID, checkIn, checkOut string) ([]model.Availability, error) — returns availability rows for the date range. Write internal/repository/guest.go with interface: Create(ctx, guest *model.Guest) error, GetByID(ctx, id string) (*model.Guest, error), GetByEmail(ctx, email string) (*model.Guest, error). Use sqlx and context-aware methods throughout.
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- SECTION 7 -->
+  <section class="section" id="s7">
+    <div class="section-header">
+      <span class="section-num">07</span>
+      <h2>Service layer</h2>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <span class="step-badge badge-prompt">PROMPT</span>
+        <span class="step-title">Booking service with business rules</span>
+      </div>
+      <div class="step-body">
+        <div class="prompt-block">
+          <span class="prompt-label">paste into AI</span>
+          Write internal/service/booking.go. BookingService wraps a BookingRepository, RoomRepository, and GuestRepository. Method CreateBooking(ctx, req model.CreateBookingRequest) (*model.Booking, error) must: validate check_in is before check_out and check_in is not in the past, call repo.CheckAvailability — return a descriptive error if not available, calculate nights and total_price (use availability price override if set, else room default price), generate confirmation_no as "HTL-{YEAR}-{6-digit-zero-padded-id}" using a counter stored in a SQLite sequence table, call repo.Create. Method CancelBooking must verify the booking exists and is in confirmed or checked_in status before calling repo.Cancel.
+        </div>
+        <div class="callout warn">
+          <span class="callout-icon">→</span>
+          <span>Business logic — date validation, price calculation, status checks — belongs in the service layer, not handlers or repositories. Keep them in their lanes.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <span class="step-badge badge-prompt">PROMPT</span>
+        <span class="step-title">Hotel, room, and guest services</span>
+      </div>
+      <div class="step-body">
+        <div class="prompt-block">
+          <span class="prompt-label">paste into AI</span>
+          Write internal/service/hotel.go wrapping HotelRepository with methods ListHotels(ctx, filters) and GetHotel(ctx, id). Write internal/service/room.go wrapping RoomRepository with GetRoom(ctx, id) and GetRoomAvailability(ctx, roomID, checkIn, checkOut). Write internal/service/guest.go wrapping GuestRepository with CreateGuest(ctx, req) — check for duplicate email first and return a clear error if taken — and GetGuest(ctx, id). Each service should translate sql.ErrNoRows into a typed ErrNotFound error that handlers can detect with errors.Is().
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- SECTION 8 -->
+  <section class="section" id="s8">
+    <div class="section-header">
+      <span class="section-num">08</span>
+      <h2>HTTP handlers</h2>
+    </div>
+
+    <div class="callout info">
+      <span class="callout-icon">→</span>
+      <span>Handlers are thin. Their only jobs: bind + validate the request, call the service, map errors to HTTP status codes, write the JSON response.</span>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <span class="step-badge badge-prompt">PROMPT</span>
+        <span class="step-title">Hotel &amp; room handlers</span>
+      </div>
+      <div class="step-body">
+        <div class="prompt-block">
+          <span class="prompt-label">paste into AI</span>
+          Write internal/handler/hotel.go. HotelHandler wraps HotelService. Implement: ListHotels(c *gin.Context) — accept query params city, country, star_rating (int), call service.ListHotels, return 200 with array. GetHotel(c *gin.Context) — path param :id, return 200 or 404. GetHotelRooms(c *gin.Context) — path param :id. GetHotelAvailability(c *gin.Context) — path params :id, query params check_in and check_out (required, validate YYYY-MM-DD format). Add full swaggo annotations to every handler: @Summary @Description @Tags @Security ApiKeyAuth @Param @Success @Failure @Router.
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <span class="step-badge badge-prompt">PROMPT</span>
+        <span class="step-title">Booking handler</span>
+      </div>
+      <div class="step-body">
+        <div class="prompt-block">
+          <span class="prompt-label">paste into AI</span>
+          Write internal/handler/booking.go. BookingHandler wraps BookingService. Implement with full swaggo annotations: CreateBooking — bind JSON body to CreateBookingRequest, validate with ShouldBindJSON, call service, return 201 on success with full booking response including confirmation_no; GetBooking — path param :id, return booking or 404; GetBookingByConfirmation — path param :confirmation_no; CancelBooking — DELETE with path param :id, return 200 with updated booking or 404/409 if already cancelled. Map service.ErrNotFound to 404, validation errors to 400, conflicts to 409.
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <span class="step-badge badge-prompt">PROMPT</span>
+        <span class="step-title">Guest handler</span>
+      </div>
+      <div class="step-body">
+        <div class="prompt-block">
+          <span class="prompt-label">paste into AI</span>
+          Write internal/handler/guest.go. GuestHandler wraps GuestService. Implement with swaggo annotations: CreateGuest — bind and validate CreateGuestRequest (first_name, last_name, email required), return 201 or 409 if email already exists; GetGuest — GET /v1/guests/:id; GetGuestBookings — GET /v1/guests/:id/bookings, returns array of the guest's bookings.
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <span class="step-badge badge-prompt">PROMPT</span>
+        <span class="step-title">Wire up main.go and the router</span>
+      </div>
+      <div class="step-body">
+        <div class="prompt-block">
+          <span class="prompt-label">paste into AI</span>
+          Write main.go and a router setup function for the hotel API. main.go should: load config with config.Load(), open the SQLite DB with db.Open(cfg), run auto-seed if needed, wire up all repositories → services → handlers via dependency injection (no globals), then call the router setup. The router should: serve GET /swagger/* with gin-swagger (conditional on cfg.Swagger.Enabled), serve GET /health returning JSON {"status":"ok"}, serve GET /openapi.json returning the swagger spec. All /v1/* routes must go through the APIKeyAuth middleware. Register all hotel, room, booking, and guest routes under /v1. Include swag main annotations at the top of main.go: @title @version @description @host @BasePath @securityDefinitions.apikey ApiKeyAuth.
+        </div>
+
+        <div class="code-block">
+          <span class="code-label">route map</span>
+          <pre><span class="cm">// Public</span>
+GET  /health
+GET  /swagger/*
+GET  /openapi.json
+
+<span class="cm">// Protected — X-API-Key required</span>
+GET    /v1/hotels
+GET    /v1/hotels/:id
+GET    /v1/hotels/:id/rooms
+GET    /v1/hotels/:id/availability
+
+GET    /v1/rooms/:id
+
+POST   /v1/bookings
+GET    /v1/bookings/:id
+GET    /v1/bookings/confirm/:no
+DELETE /v1/bookings/:id
+
+POST   /v1/guests
+GET    /v1/guests/:id
+GET    /v1/guests/:id/bookings</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- SECTION 9 -->
+  <section class="section" id="s9">
+    <div class="section-header">
+      <span class="section-num">09</span>
+      <h2>Swagger 2.0 generation</h2>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <span class="step-badge badge-run">RUN</span>
+        <span class="step-title">Generate the Swagger spec</span>
+      </div>
+      <div class="step-body">
+        <div class="code-block">
+          <span class="code-label">terminal</span>
+          <button class="copy-btn" onclick="copyCode(this)">copy</button>
+          <pre>make swagger
+<span class="cm"># or directly:</span>
+swag init -g main.go --output ./docs --parseDependency</pre>
+        </div>
+        <p style="font-size:13px;color:var(--muted);margin-top:0.5rem">This generates <code>docs/swagger.json</code> (Swagger 2.0), <code>docs/swagger.yaml</code>, and <code>docs/docs.go</code> (the Go embed). The UI is served at <code>http://localhost:8080/swagger/index.html</code>.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <span class="step-badge badge-prompt">PROMPT</span>
+        <span class="step-title">Fix common swag annotation issues</span>
+      </div>
+      <div class="step-body">
+        <div class="prompt-block">
+          <span class="prompt-label">use if swag init fails</span>
+          My Go hotel API uses swaggo/swag for Swagger 2.0 generation. The swag init command is failing with this error: [paste error here]. The handler file is: [paste handler]. Fix the swag annotations so the spec generates correctly. The response body structs are in internal/model/. Make sure @Param tags for path params use "path" and query params use "query". The security annotation must be exactly: @Security ApiKeyAuth
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <span class="step-badge badge-check">CHECK</span>
+        <span class="step-title">Verify the spec is correct</span>
+      </div>
+      <div class="step-body">
+        <ul class="checklist" id="swagger-checks">
+          <li><div class="check-box" onclick="toggleCheck(this)"></div><span>Swagger UI loads at /swagger/index.html</span></li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div><span>All 12 endpoints visible in the UI</span></li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div><span>Authorize button visible (padlock icon)</span></li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div><span>Request/response schemas shown for each endpoint</span></li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div><span>/openapi.json returns valid JSON</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- SECTION 10 -->
+  <section class="section" id="s10">
+    <div class="section-header">
+      <span class="section-num">10</span>
+      <h2>Seed data &amp; first run</h2>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <span class="step-badge badge-run">RUN</span>
+        <span class="step-title">Start the server</span>
+      </div>
+      <div class="step-body">
+        <div class="code-block">
+          <span class="code-label">terminal</span>
+          <button class="copy-btn" onclick="copyCode(this)">copy</button>
+          <pre>make swagger   <span class="cm"># always regenerate spec before running</span>
+make run
+
+<span class="cm"># Expected output:</span>
+<span class="str">[hotel-api] Loading config...
+[hotel-api] Opening database: ./hotel.db
+[hotel-api] Running auto-seed (hotels table is empty)...
+[hotel-api] Seeded 8 hotels, 28 rooms, 2520 availability rows
+[hotel-api] Swagger UI: http://localhost:8080/swagger/index.html
+[hotel-api] Server listening on :8080</span></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <span class="step-badge badge-check">CHECK</span>
+        <span class="step-title">Smoke test all endpoints</span>
+      </div>
+      <div class="step-body">
+        <div class="code-block">
+          <span class="code-label">curl smoke tests</span>
+          <button class="copy-btn" onclick="copyCode(this)">copy</button>
+          <pre><span class="cm"># Health check (no auth)</span>
+curl http://localhost:8080/health
+
+<span class="cm"># List hotels (requires API key)</span>
+curl -H <span class="str">"X-API-Key: sk_test_hotel_demo_123"</span> \
+  http://localhost:8080/v1/hotels
+
+<span class="cm"># Filter by city</span>
+curl -H <span class="str">"X-API-Key: sk_test_hotel_demo_123"</span> \
+  "http://localhost:8080/v1/hotels?city=Tokyo"
+
+<span class="cm"># Create a guest</span>
+curl -X POST -H <span class="str">"X-API-Key: sk_test_hotel_demo_123"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"first_name":"Jane","last_name":"Smith","email":"jane@example.com"}'</span> \
+  http://localhost:8080/v1/guests
+
+<span class="cm"># Create a booking</span>
+curl -X POST -H <span class="str">"X-API-Key: sk_test_hotel_demo_123"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"room_id":"ROOM-UUID","guest_id":"GUEST-UUID","check_in":"2025-06-01","check_out":"2025-06-04","guests_count":2}'</span> \
+  http://localhost:8080/v1/bookings</pre>
+        </div>
+
+        <ul class="checklist" id="run-checks">
+          <li><div class="check-box" onclick="toggleCheck(this)"></div><span>Health returns <code>{"status":"ok"}</code></span></li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div><span>Missing API key returns <code>401</code></span></li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div><span>Valid key returns hotel list with 8 hotels</span></li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div><span>City filter reduces results correctly</span></li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div><span>Guest creation returns 201 with UUID</span></li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div><span>Duplicate email returns 409</span></li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div><span>Booking creation returns 201 with <code>confirmation_no</code></span></li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div><span>Double-booking same room/date returns error</span></li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div><span>Cancel booking returns 200, room becomes available again</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <span class="step-badge badge-prompt">PROMPT</span>
+        <span class="step-title">Debug prompt template</span>
+      </div>
+      <div class="step-body">
+        <div class="prompt-block">
+          <span class="prompt-label">use when something breaks</span>
+          My Go hotel booking API is returning an error. Here is the relevant code: [paste file]. Here is the error message: [paste error]. The database schema is: [paste 001_schema.sql]. Fix the issue. Do not change the function signatures or the overall structure — only fix what is causing the error.
+        </div>
+      </div>
+    </div>
+
+    <div class="callout tip">
+      <span class="callout-icon">→</span>
+      <span>To reset the database completely: <code>make clean && make run</code>. The auto-seed will re-populate all tables on next startup.</span>
+    </div>
+  </section>
+
+
+  <!-- Endpoint reference -->
+  <section class="section" id="ref">
+    <div class="section-header">
+      <span class="section-num">—</span>
+      <h2>API endpoint reference</h2>
+    </div>
+    <table class="endpoint-table">
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th>Path</th>
+          <th>Description</th>
+          <th>Auth</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="method get">GET</span></td><td class="path-cell">/health</td><td>Server health check</td><td>No</td></tr>
+        <tr><td><span class="method get">GET</span></td><td class="path-cell">/swagger/*</td><td>Swagger UI</td><td>No</td></tr>
+        <tr><td><span class="method get">GET</span></td><td class="path-cell">/openapi.json</td><td>Raw Swagger 2.0 spec</td><td>No</td></tr>
+        <tr><td><span class="method get">GET</span></td><td class="path-cell">/v1/hotels</td><td>List hotels (filter: city, country, star_rating)</td><td>Yes</td></tr>
+        <tr><td><span class="method get">GET</span></td><td class="path-cell">/v1/hotels/:id</td><td>Get hotel detail</td><td>Yes</td></tr>
+        <tr><td><span class="method get">GET</span></td><td class="path-cell">/v1/hotels/:id/rooms</td><td>List active rooms for hotel</td><td>Yes</td></tr>
+        <tr><td><span class="method get">GET</span></td><td class="path-cell">/v1/hotels/:id/availability</td><td>Room availability grid for date range</td><td>Yes</td></tr>
+        <tr><td><span class="method get">GET</span></td><td class="path-cell">/v1/rooms/:id</td><td>Get room detail</td><td>Yes</td></tr>
+        <tr><td><span class="method post">POST</span></td><td class="path-cell">/v1/bookings</td><td>Create booking</td><td>Yes</td></tr>
+        <tr><td><span class="method get">GET</span></td><td class="path-cell">/v1/bookings/:id</td><td>Get booking by ID</td><td>Yes</td></tr>
+        <tr><td><span class="method get">GET</span></td><td class="path-cell">/v1/bookings/confirm/:no</td><td>Get by confirmation number</td><td>Yes</td></tr>
+        <tr><td><span class="method delete">DEL</span></td><td class="path-cell">/v1/bookings/:id</td><td>Cancel booking</td><td>Yes</td></tr>
+        <tr><td><span class="method post">POST</span></td><td class="path-cell">/v1/guests</td><td>Create guest profile</td><td>Yes</td></tr>
+        <tr><td><span class="method get">GET</span></td><td class="path-cell">/v1/guests/:id</td><td>Get guest</td><td>Yes</td></tr>
+        <tr><td><span class="method get">GET</span></td><td class="path-cell">/v1/guests/:id/bookings</td><td>Guest booking history</td><td>Yes</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="footer">
+    <span>Hotel Booking API · Vibe Coding Guide</span>
+    <span>Go + Gin + SQLite + swaggo</span>
+  </div>
+
+</div>
+
+<script>
+  function toggleCheck(el) {
+    el.classList.toggle('done');
+    const li = el.closest('li');
+    li.classList.toggle('done-item');
+  }
+
+  function copyCode(btn) {
+    const pre = btn.closest('.code-block').querySelector('pre');
+    const text = pre.innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'copied';
+      setTimeout(() => btn.textContent = 'copy', 1800);
+    });
+  }
+
+  const sections = document.querySelectorAll('.section[id]');
+  const navLinks = document.querySelectorAll('.nav-step');
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(l => l.classList.remove('active'));
+        const active = document.querySelector(`.nav-step[href="#${entry.target.id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>

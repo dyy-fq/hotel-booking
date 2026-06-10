@@ -1,0 +1,9 @@
+services:
+  hotel-api:
+    build: .
+    container_name: hotel-api
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
